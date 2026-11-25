@@ -12,11 +12,11 @@
   world.setAttribute('aria-hidden', 'true');
   world.innerHTML = `
     <div class="paper-layers">
-      <img class="first-ink" alt="">
       <img class="finished-ink" alt="" hidden>
       <img class="finished-wash" alt="" hidden>
     </div>
     <canvas class="sf-drawing" hidden></canvas>
+    <div class="sf-poster"><img class="first-ink" alt=""></div>
     <div class="reading-light"></div>`;
   const rail = document.createElement('div');
   rail.className = 'sf-trail';
@@ -27,7 +27,8 @@
 
   const canvas = world.querySelector('canvas');
   const layers = world.querySelector('.paper-layers');
-  const first = layers.querySelector('.first-ink');
+  const poster = world.querySelector('.sf-poster');
+  const first = poster.querySelector('img');
   const pencil = layers.querySelector('.finished-ink');
   const wash = layers.querySelector('.finished-wash');
   const veil = world.querySelector('.reading-light');
@@ -92,6 +93,8 @@
   }
   let paint=null, gl=null, images=null, width=1,height=1,content=1,extent=1;
   let pending=0, shown=-1, previous=0, assetsReady=false;
+  let loadingDetails;
+  let detailReadyTime = 0;
   function measure(){
     width=world.clientWidth;height=world.clientHeight;content=Math.max(height,root.offsetHeight);
     extent=Math.max(1,document.documentElement.scrollHeight-height);
@@ -135,48 +138,62 @@
     if(Math.abs(target-shown)<.00007)shown=target;
     const p=shown;
     const {left, top, w, h} = framing(p);
-    if(paint&&!reduce.matches)paint(left/width,top/height,w/width,h/height,p);
-    else {
-      layers.style.transform='translate3d('+left+'px,'+top+'px,0) scale('+w/1024+')';
-      if(assetsReady){
-        const simple=reduce.matches;
-        const pen=simple?1:clamp(p*1.12+.26),color=simple?1:clamp((p-.035)*1.25+.12);
-        pencil.style.maskImage='linear-gradient(#000 '+(pen*100)+'%,transparent '+(pen*100+7)+'%)';
-        wash.style.maskImage='linear-gradient(#000 '+(color*100-11)+'%,transparent '+(color*100+6)+'%)';
-        if(simple){pencil.style.maskImage='none';wash.style.maskImage='none';}
-      }
+    const transform = `translate3d(${left}px, ${top}px, 0) scale(${w / 1024})`;
+    const accelerated = !!paint && !reduce.matches;
+    const handoff = smooth(clamp((now - detailReadyTime) / 160));
+    const reveal = assetsReady && !reduce.matches ? smooth(clamp(p / .025)) * handoff : 0;
+    first.style.width = w + 'px';
+    first.style.height = h + 'px';
+    first.style.transform = `translate(${left}px, ${top}px)`;
+    if (accelerated && reveal > 0) {
+      paint(left / width, top / height, w / width, h / height, p);
+    } else if (assetsReady && !reduce.matches) {
+      layers.style.transform = transform;
+      const pen = clamp(p * 1.12 + .26);
+      const color = clamp((p - .035) * 1.25 + .12);
+      pencil.style.maskImage = `linear-gradient(#000 ${pen * 100}%, transparent ${pen * 100 + 7}%)`;
+      wash.style.maskImage = `linear-gradient(#000 ${color * 100 - 11}%, transparent ${color * 100 + 6}%)`;
     }
+    // Publish visibility in the same frame as its geometry, masks and first draw.
+    canvas.hidden = !accelerated || reveal === 0;
+    layers.hidden = accelerated || reveal === 0;
+    poster.style.opacity = String(1 - reveal);
+    world.dataset.renderer = accelerated ? 'gpu' : 'paper';
+    world.dataset.ready = String(reduce.matches ? first.complete && first.naturalWidth > 0 : assetsReady);
+    world.style.visibility = 'visible';
     const paperLight = 1 - smooth(clamp((y - (content - height * .63)) / (height * .82)));
     veil.style.opacity = String(paperLight * .80);
-    if(shown!==target)queue();
+    if (shown !== target || (assetsReady && !reduce.matches && p > 0 && handoff < 1)) queue();
   }
   function queue(){if(!pending&&!document.hidden)pending=requestAnimationFrame(draw);}
-  function setMode(){
-    const accelerated=!!paint&&!reduce.matches;
-    canvas.hidden=!accelerated;layers.hidden=accelerated;
-    first.hidden=assetsReady;
-    pencil.hidden=wash.hidden=!assetsReady;
-    world.dataset.renderer=accelerated?'gpu':'paper';world.dataset.ready=String(assetsReady);
-    queue();
-  }
   async function loadInto(img,name){
     img.decoding='async';img.src=asset(name);
     await img.decode();return img;
   }
-  async function initialize(){
-    // Essential homepage HTML and the first skyline can paint before full-detail assets decode.
-    first.src=asset('first.svg');
-    const arrival=new Image();
-    try{
-      const density = Math.min(devicePixelRatio || 1, 2, Math.sqrt(3400000 / (width * height)));
-      const detailWidth = Math.max(width * 1.12, height * 1.08) * density;
-      const useFinePlate = !navigator.connection?.saveData && detailWidth > 1640;
-      const suffix = useFinePlate ? '-hd.webp' : '.webp';
+  function plateSuffix() {
+    const density = Math.min(devicePixelRatio || 1, 2, Math.sqrt(3400000 / (width * height)));
+    const detailWidth = Math.max(width * 1.12, height * 1.08) * density;
+    return !navigator.connection?.saveData && detailWidth > 1640 ? '-hd.webp' : '.webp';
+  }
+  async function loadDetails(suffix) {
+    try {
       await Promise.all([loadInto(wash, 'pigment' + suffix), loadInto(pencil, 'graphite' + suffix)]);
-      assetsReady=true;
-      if(!reduce.matches)await enableAcceleration(arrival);
-      setMode();
-    }catch(error){setMode();console.warn('The landscape could only load its first drawing.',error);}
+      await enableAcceleration();
+      detailReadyTime = performance.now();
+      assetsReady = true;
+      pencil.hidden = wash.hidden = false;
+      queue();
+    } catch (error) {
+      console.warn('Using the opening drawing.', error);
+    }
+  }
+  function selectArtwork() {
+    const suffix = plateSuffix();
+    first.src = asset(reduce.matches ? 'pigment' + suffix : 'opening.webp');
+    if (!reduce.matches && !loadingDetails) loadingDetails = loadDetails(suffix);
+    else if (!reduce.matches && assetsReady && !paint) enableAcceleration();
+    shown = -1;
+    queue();
   }
   async function enableAcceleration(arrival=new Image()){
     if(paint||gl?.isContextLost()||reduce.matches)return;
@@ -186,14 +203,15 @@
       await loadInto(arrival,'arrival.webp');
       images=[wash,pencil,arrival];paint=createPainter(gl,images);
     }catch(error){paint=null;console.warn('Using the layered drawing.',error);}
-    setMode();
+    queue();
   }
-  canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();paint=null;setMode();});
-  canvas.addEventListener('webglcontextrestored',()=>{try{if(images)paint=createPainter(gl,images);}finally{setMode();}});
-  reduce.addEventListener('change',()=>{shown=-1;setMode();if(assetsReady&&!reduce.matches)enableAcceleration();measure();});
+  canvas.addEventListener('webglcontextlost',event=>{event.preventDefault();paint=null;queue();});
+  canvas.addEventListener('webglcontextrestored',()=>{try{if(images)paint=createPainter(gl,images);}finally{queue();}});
+  reduce.addEventListener('change', selectArtwork);
+  first.addEventListener('load', queue);
   addEventListener('scroll',queue,{passive:true});
   addEventListener('pageshow',()=>{shown=-1;measure();});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(pending);pending=0;}else{shown=-1;measure();}});
   const ro=new ResizeObserver(measure);ro.observe(world);ro.observe(root);ro.observe(document.body);
-  measure();setMode();initialize();
+  measure();selectArtwork();
 })();
