@@ -1,7 +1,7 @@
 # Pranav Dulepet
 
 Website: https://pranavdulepet.github.io/
-Updated: 2026-10-22
+Updated: 2026-11-29
 
 Summary:
 Pranav Dulepet works on applied AI at Greenboard in New York City. He recently finished an M.S. in Computer Science at Johns Hopkins CLSP.
@@ -39,6 +39,7 @@ Selected research and writing:
 - Medium: AI safety, alignment, engineering, and policy notes + industry work: https://medium.com/@pdulepet
 
 Selected projects:
+- Beside: personal, local-first macOS assistant: https://pranavdulepet.github.io/beside/
 - Synopsis AI: https://github.com/pranavdulepet/research-assistant
 - agora.: AI meal planning: https://www.agoraai.app/
 - LegalAI: legal-document NLP and search: https://github.com/pranavdulepet/legalai
