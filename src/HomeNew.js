@@ -1,5 +1,5 @@
 import React from 'react';
-import styled, { createGlobalStyle, keyframes } from 'styled-components';
+import styled, { createGlobalStyle } from 'styled-components';
 
 import pranav from './images/pranav-dulepet-nature-pfp-optimized.jpg';
 
@@ -9,30 +9,22 @@ const GlobalStyle = createGlobalStyle`
   }
 
   :root {
-    --page-bg: #fbfaf4;
+    --page-bg: #f0eee6;
     --ink: #181611;
     --muted: #696257;
     --soft: #81786a;
     --line: rgba(72, 58, 39, 0.18);
     --accent: #7d392f;
-    --accent-soft: rgba(125, 57, 47, 0.07);
     --font-serif: "Source Serif 4", Georgia, "Times New Roman", serif;
   }
 
   html {
-    background:
-      radial-gradient(circle at 26% 8%, rgba(150, 112, 63, 0.08), rgba(251, 250, 244, 0) 32%),
-      radial-gradient(circle at 84% 14%, rgba(125, 57, 47, 0.06), rgba(251, 250, 244, 0) 30%),
-      var(--page-bg);
+    background: var(--page-bg);
   }
 
   body {
     margin: 0;
-    background:
-      radial-gradient(circle at 26% 8%, rgba(150, 112, 63, 0.08), rgba(251, 250, 244, 0) 32%),
-      radial-gradient(circle at 84% 14%, rgba(125, 57, 47, 0.06), rgba(251, 250, 244, 0) 30%),
-      linear-gradient(180deg, rgba(255, 255, 255, 0.62), rgba(251, 250, 244, 0) 42%),
-      var(--page-bg);
+    background: var(--page-bg);
     color: var(--ink);
     font-family: var(--font-serif);
     font-size: 16px;
@@ -52,71 +44,38 @@ const GlobalStyle = createGlobalStyle`
 `;
 
 const Page = styled.main`
-  width: min(calc(100% - 44px), 780px);
+  width: min(calc(100% - 44px), 680px);
   min-height: 100vh;
   margin: 0 auto;
   padding: 76px 0 52px;
 
   @media (max-width: 560px) {
-    width: min(calc(100% - 34px), 780px);
+    width: min(calc(100% - 34px), 680px);
     padding-top: 46px;
   }
 `;
 
 const Header = styled.header`
-  margin-bottom: 28px;
-`;
-
-const signalTrace = keyframes`
-  0% {
-    transform: translateX(-112%);
-    opacity: 0;
-  }
-
-  16% {
-    opacity: 0.86;
-  }
-
-  78% {
-    opacity: 0.74;
-  }
-
-  100% {
-    transform: translateX(112%);
-    opacity: 0;
-  }
-`;
-
-const signalDot = keyframes`
-  0% {
-    left: -10px;
-    opacity: 0;
-    transform: translateY(50%) scale(0.7);
-  }
-
-  18% {
-    opacity: 1;
-  }
-
-  82% {
-    opacity: 0.92;
-  }
-
-  100% {
-    left: calc(100% + 10px);
-    opacity: 0;
-    transform: translateY(50%) scale(1);
+  &::after {
+    content: '';
+    display: block;
+    clear: both;
   }
 `;
 
 const Photo = styled.img`
   width: 112px;
   height: 112px;
-  margin: 0 0 22px;
+  float: right;
+  margin: 5px 0 18px 28px;
   border-radius: 2px;
   object-fit: cover;
   display: block;
-  filter: saturate(0.72) contrast(1.03);
+
+  @media (max-width: 560px) {
+    float: none;
+    margin: 0 0 22px;
+  }
 `;
 
 const Name = styled.h1`
@@ -144,17 +103,11 @@ const InlineLink = styled.a`
 `;
 
 const Section = styled.section`
-  margin-top: 38px;
+  margin-top: 46px;
 `;
 
 const SectionHeader = styled.div`
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 18px;
   margin: 0 0 12px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid rgba(72, 58, 39, 0.28);
 `;
 
 const SectionTitle = styled.h2`
@@ -167,12 +120,6 @@ const SectionTitle = styled.h2`
   text-transform: lowercase;
 `;
 
-const SectionCount = styled.span`
-  color: var(--soft);
-  font-size: 12px;
-  font-variant-numeric: tabular-nums;
-`;
-
 const LinkList = styled.ul`
   list-style: none;
   margin: 0;
@@ -183,74 +130,26 @@ const LinkItem = styled.li`
   border-bottom: 1px solid var(--line);
 `;
 
-const EntryBase = styled.a`
+const LinkRow = styled.a`
   display: grid;
-  grid-template-columns: 38px minmax(0, 1fr) auto;
+  grid-template-columns: 30px minmax(0, 1fr);
   gap: 18px;
   align-items: start;
   min-height: 62px;
   padding: 14px 0 15px;
-  position: relative;
-  overflow: hidden;
-  background: transparent;
   text-decoration: none;
-  transition: background 180ms ease;
 
-  &::before {
-    content: '';
-    position: absolute;
-    right: 0;
-    bottom: -1px;
-    left: 0;
-    height: 1px;
-    background: linear-gradient(90deg, transparent 0%, var(--accent) 20%, var(--accent) 80%, transparent 100%);
-    opacity: 0;
-    transform: translateX(-112%);
-  }
-
-  &::after {
-    content: '';
-    position: absolute;
-    bottom: -3px;
-    left: -10px;
-    width: 5px;
-    height: 5px;
-    border-radius: 999px;
-    background: var(--accent);
-    box-shadow: 0 0 0 2px rgba(125, 57, 47, 0.12);
-    opacity: 0;
-  }
-
-  &:hover .row-title {
+  &:hover .row-title,
+  &:focus-visible .row-title {
     color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
   }
 
-  &:hover .entry-action {
-    color: var(--accent);
-  }
-
-  &:hover,
   &:focus-visible {
-    background: linear-gradient(90deg, var(--accent-soft), transparent 72%);
-  }
-
-  &:hover::before,
-  &:focus-visible::before {
-    animation: ${signalTrace} 880ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  &:hover::after,
-  &:focus-visible::after {
-    animation: ${signalDot} 880ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    &:hover::before,
-    &:focus-visible::before,
-    &:hover::after,
-    &:focus-visible::after {
-      animation: none;
-    }
+    outline: 1px solid var(--accent);
+    outline-offset: 4px;
   }
 
   @media (max-width: 640px) {
@@ -258,12 +157,6 @@ const EntryBase = styled.a`
     gap: 12px;
     min-height: 0;
   }
-`;
-
-const LinkRow = styled(EntryBase)``;
-
-const StaticRow = styled(EntryBase).attrs({ as: 'div' })`
-  cursor: default;
 `;
 
 const EntryNumber = styled.span`
@@ -296,17 +189,27 @@ const RowNote = styled.span`
   }
 `;
 
-const EntryAction = styled.span`
-  color: var(--soft);
-  font-size: 13px;
-  line-height: 1.55;
-  white-space: nowrap;
-  transition: color 180ms ease;
+const ProjectList = styled.ul`
+  list-style: none;
+  margin: 0;
+  padding: 0;
 
-  @media (max-width: 640px) {
-    grid-column: 2;
-    margin-top: 5px;
+  li + li {
+    margin-top: 12px;
   }
+`;
+
+const ProjectNote = styled.span`
+  color: var(--soft);
+`;
+
+const SocialList = styled.ul`
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
 `;
 
 const Footer = styled.footer`
@@ -318,7 +221,8 @@ const Footer = styled.footer`
 const writingLinks = [
   {
     label: 'LLM forecasting for agentic tasks',
-    note: 'coming soon',
+    note: 'Opportunity Forecasting for LLM Search Agents (preprint)',
+    href: `${process.env.PUBLIC_URL}/papers/opportunity-forecasting-for-llm-search-agents-preprint.pdf`,
   },
   {
     label: 'FAST',
@@ -343,6 +247,11 @@ const writingLinks = [
 ];
 
 const buildLinks = [
+  {
+    label: 'Beside',
+    note: 'personal, local-first macOS assistant',
+    href: 'https://pranavdulepet.github.io/beside/',
+  },
   {
     label: 'Synopsis AI',
     note: 'literature review assistant',
@@ -388,40 +297,21 @@ const connectLinks = [
   },
 ];
 
-const LinkSection = ({ title, links, actionLabel = 'view' }) => (
+const ResearchSection = () => (
   <Section>
     <SectionHeader>
-      <SectionTitle>{title}</SectionTitle>
-      <SectionCount>{links.length} entries</SectionCount>
+      <SectionTitle>research and writing</SectionTitle>
     </SectionHeader>
     <LinkList>
-      {links.map((link, index) => (
+      {writingLinks.map((link, index) => (
         <LinkItem key={`${link.label}-${link.note}`}>
-          {link.href ? (
-            <LinkRow
-              href={link.href}
-              target={link.href.startsWith('mailto:') ? undefined : '_blank'}
-              rel={link.href.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
-            >
-              <EntryNumber>{String(index + 1).padStart(2, '0')}</EntryNumber>
-              <EntryText>
-                <RowTitle className="row-title">{link.label}</RowTitle>
-                <RowNote>{link.note}</RowNote>
-              </EntryText>
-              <EntryAction className="entry-action">
-                {link.href.startsWith('mailto:') ? 'write' : actionLabel}
-              </EntryAction>
-            </LinkRow>
-          ) : (
-            <StaticRow>
-              <EntryNumber>{String(index + 1).padStart(2, '0')}</EntryNumber>
-              <EntryText>
-                <RowTitle>{link.label}</RowTitle>
-                <RowNote>{link.note}</RowNote>
-              </EntryText>
-              <EntryAction>coming soon</EntryAction>
-            </StaticRow>
-          )}
+          <LinkRow href={link.href} target="_blank" rel="noopener noreferrer">
+            <EntryNumber>{String(index + 1).padStart(2, '0')}</EntryNumber>
+            <EntryText>
+              <RowTitle className="row-title">{link.label}</RowTitle>
+              <RowNote>{link.note}</RowNote>
+            </EntryText>
+          </LinkRow>
         </LinkItem>
       ))}
     </LinkList>
@@ -472,11 +362,34 @@ const Home = () => (
         </Paragraph>
       </Header>
 
-      <LinkSection title="research and writing" links={writingLinks} actionLabel="read" />
-      <LinkSection title="selected builds" links={buildLinks} actionLabel="view" />
-      <LinkSection title="connect" links={connectLinks} actionLabel="visit" />
+      <ResearchSection />
+      <Section>
+        <SectionHeader><SectionTitle>selected builds</SectionTitle></SectionHeader>
+        <ProjectList>
+          {buildLinks.map(link => (
+            <li key={link.href}>
+              <InlineLink href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</InlineLink>
+              <ProjectNote> — {link.note}</ProjectNote>
+            </li>
+          ))}
+        </ProjectList>
+      </Section>
+      <Section>
+        <SectionHeader><SectionTitle>connect</SectionTitle></SectionHeader>
+        <SocialList>
+          {connectLinks.map(link => (
+            <li key={link.href}>
+              <InlineLink
+                href={link.href}
+                target={link.href.startsWith('mailto:') ? undefined : '_blank'}
+                rel={link.href.startsWith('mailto:') ? undefined : 'noopener noreferrer'}
+              >{link.label}</InlineLink>
+            </li>
+          ))}
+        </SocialList>
+      </Section>
 
-      <Footer>Updated June 2026.</Footer>
+      <Footer>Updated November 2026.</Footer>
     </Page>
   </>
 );
